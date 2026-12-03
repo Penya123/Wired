@@ -4,15 +4,15 @@ import { links } from '../lib/site';
 interface Props { locale: Locale }
 const d = t(Astro.props.locale);
 const rows = [
-  { key: 'github', href: links.github, text: 'github.com/Penya123', ext: true },
-  { key: 'linkedin', href: links.linkedin, text: 'linkedin.com/in/jorge-luis-sandoval-urenda', ext: true },
-  { key: d.contact.email, href: `mailto:${links.email}`, text: links.email, ext: false },
+  { id: 'github', key: 'github', href: links.github, text: 'github.com/Penya123', ext: true },
+  { id: 'linkedin', key: 'linkedin', href: links.linkedin, text: 'linkedin.com/in/jorge-luis-sandoval-urenda', ext: true },
+  { id: 'email', key: d.contact.email, href: `mailto:${links.email}`, text: links.email, ext: false },
 ];
 ---
 <p class="sec__intro">{d.contact.intro}</p>
 <ul class="dotfile">
   {rows.map((r) => (
-    <li class="dotfile__row" data-port={`contact-${r.key}`}>
+    <li class="dotfile__row" data-port={`contact-${r.id}`}>
       <span class="dotfile__key" aria-hidden="true">{r.key}</span>
       <span class="dotfile__eq" aria-hidden="true">=</span>
       <a class="dotfile__val" href={r.href} {...(r.ext ? { rel: 'noopener me', target: '_blank' } : {})}>

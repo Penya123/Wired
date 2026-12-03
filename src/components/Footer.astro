@@ -3,8 +3,9 @@ import { t, type Locale } from '../i18n';
 import { build } from '../lib/build';
 interface Props { locale: Locale }
 const d = t(Astro.props.locale).footer;
+const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mazatlan' }).format(new Date(build.time));
 ---
 <footer class="foot">
-  <p>{d.built} <time datetime={build.time}>{build.time.slice(0, 10)}</time> {d.from} <code>{build.commit}</code>.</p>
+  <p>{d.built} <time datetime={build.time}>{day}</time> {d.from} <code>{build.commit}</code>.</p>
   <p>{d.served}</p>
 </footer>
