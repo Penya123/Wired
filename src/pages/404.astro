@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { t } from '../i18n';
+const en = t('en').notFound;
+const es = t('es').notFound;
+---
+<Base locale="en" title={en.title} bare>
+  <main id="content" class="lost" tabindex="-1">
+    <p class="lost__cmd" aria-hidden="true"><span class="ps1">jorge@homelab:~$</span> cd ???</p>
+    <h1 class="lost__title">404</h1>
+    <p>{en.body} <a href="/">{en.back}</a></p>
+    <p lang="es">{es.body} <a href="/es/">{es.back}</a></p>
+  </main>
+</Base>

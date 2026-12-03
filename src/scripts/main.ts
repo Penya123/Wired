@@ -1,0 +1,22 @@
+import { initLang } from './lang';
+import { initMotionToggle } from './motion';
+import { initCables } from './cables';
+import { initNoise } from './crt';
+import { initLeak } from './leak';
+import { initPanes } from './panes';
+import { initTerminal } from './terminal';
+import { initLogs } from './logs';
+import { initStatus } from './status';
+import { initTmux } from './tmux';
+
+document.documentElement.classList.replace('no-js', 'js');
+initLang();
+initMotionToggle();
+initLeak();
+initNoise();
+initPanes();
+initTerminal();
+initLogs();
+initStatus();
+initTmux();
+initCables();

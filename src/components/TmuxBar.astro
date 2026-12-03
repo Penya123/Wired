@@ -1,0 +1,25 @@
+---
+import { t, otherLocale, homePath, type Locale } from '../i18n';
+import { sectionIds } from '../lib/site';
+interface Props { locale: Locale; bare?: boolean }
+const { locale, bare = false } = Astro.props;
+const d = t(locale);
+const alt = otherLocale(locale);
+const base = homePath(locale);
+---
+<nav class="tmux" aria-label={d.a11y.sections}>
+  <span class="tmux__session" aria-hidden="true">[{d.tmux.session}]</span>
+  {!bare && (
+    <ol class="tmux__wins">
+      {sectionIds.map((id, i) => (
+        <li><a class="tmux__win" href={`${base}#${id}`} data-win={i}><span class="tmux__idx">{i}:</span><span class="tmux__name">{d.sections[id].title}</span></a></li>
+      ))}
+    </ol>
+  )}
+  <span class="tmux__right">
+    {!bare && <button class="tmux__btn" type="button" data-summon aria-label={d.a11y.terminalLabel}>{d.tmux.term}</button>}
+    <button class="tmux__btn" type="button" data-motion aria-pressed="true" aria-label={d.a11y.motionLabel} data-on={d.a11y.motionOn} data-off={d.a11y.motionOff}>{d.a11y.motionOn}</button>
+    <a class="tmux__btn tmux__lang" href={homePath(alt)} hreflang={alt} lang={alt} data-lang-link={alt}>{locale}<span aria-hidden="true">|</span>{alt}</a>
+    <time class="tmux__clock" data-clock aria-hidden="true">--:--</time>
+  </span>
+</nav>

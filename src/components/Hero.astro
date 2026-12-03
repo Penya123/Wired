@@ -1,0 +1,34 @@
+---
+import { t, type Locale } from '../i18n';
+import Pole from './Pole.astro';
+import Glyphs from './Glyphs.astro';
+import MainTerminal from './MainTerminal.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = t(locale);
+const [first, ...rest] = d.hero.name.split(' ');
+---
+<header class="hero" id="top">
+  <Glyphs fragments={['jorge@homelab:~$ uptime', 'everyone is always connected', 'wired core', '/dev/tty1 login: jorge']} />
+  <span class="edge-port edge-port--1" data-port="edge-1" aria-hidden="true"></span>
+  <span class="edge-port edge-port--2" data-port="edge-2" aria-hidden="true"></span>
+  <span class="edge-port edge-port--3" data-port="edge-3" aria-hidden="true"></span>
+  <span class="edge-port edge-port--4" data-port="edge-4" aria-hidden="true"></span>
+  <div class="hero__pole"><Pole /></div>
+  <div class="hero__copy">
+    <h1 class="hero__name">
+      <span class="sr-only">Jorge Luis Sandoval</span>
+      <span class="hero__leak" aria-hidden="true">
+        <span class="hero__word" data-leak>{first}</span>
+        <span class="hero__word" data-leak>{rest.join(' ')}</span>
+      </span>
+    </h1>
+    <p class="hero__lede">{d.hero.lede}</p>
+    <p class="hero__role">{d.hero.role}</p>
+  </div>
+  <div class="hero__term">
+    <MainTerminal locale={locale} />
+  </div>
+  <a class="hero__follow" href="#whoami" data-port="follow">{d.hero.scroll}</a>
+</header>

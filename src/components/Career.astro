@@ -1,0 +1,19 @@
+---
+import { t, type Locale } from '../i18n';
+interface Props { locale: Locale }
+const d = t(Astro.props.locale).career;
+const last = d.entries.length - 1;
+---
+<p class="sec__intro">{d.intro}</p>
+<ol class="career">
+  {d.entries.map((e, i) => (
+    <li class:list={['career__stop', { 'career__stop--loading': i === last }]}>
+      <span class="career__pole" data-port={`career-${i}`} aria-hidden="true"></span>
+      <span class="career__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+      <h3 class="career__place">{e.place}</h3>
+      <p class="career__title">{e.title}</p>
+      <p class="career__body">{e.body}</p>
+      {i === last && <span class="career__bar" aria-hidden="true"><span class="career__fill"></span></span>}
+    </li>
+  ))}
+</ol>

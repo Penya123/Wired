@@ -1,0 +1,51 @@
+---
+import type { Locale } from '../i18n';
+import { t } from '../i18n';
+import Hero from './Hero.astro';
+import Section from './Section.astro';
+import Pane from './Pane.astro';
+import Career from './Career.astro';
+import Projects from './Projects.astro';
+import Stack from './Stack.astro';
+import Homelab from './Homelab.astro';
+import Contact from './Contact.astro';
+import Footer from './Footer.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = t(locale);
+---
+<div class="wired" data-wired>
+  <svg class="wires" data-wires aria-hidden="true" focusable="false"></svg>
+  <Hero locale={locale} />
+  <main id="content" tabindex="-1">
+    <Section id="whoami" locale={locale} tone="void" index={0}>
+      {d.whoami.paragraphs.map((p, i) => {
+        const last = i === d.whoami.paragraphs.length - 1;
+        // The signature line is English in every locale; tell screen readers so.
+        return <p class:list={['whoami__p', { 'whoami__p--last': last }]} lang={last && locale !== 'en' ? 'en' : undefined}>{p}</p>;
+      })}
+      <Pane slot="aside" locale={locale} title={d.logs.whoami.title} port="pane-whoami" log="whoami" />
+    </Section>
+    <Section id="career" locale={locale} tone="ultramar" index={1}>
+      <Career locale={locale} />
+      <Pane slot="aside" locale={locale} title={d.logs.career.title} port="pane-career" log="career" />
+    </Section>
+    <Section id="projects" locale={locale} tone="void" index={2}>
+      <Projects locale={locale} />
+      <Pane slot="aside" locale={locale} title={d.logs.projects.title} port="pane-projects" log="projects" />
+    </Section>
+    <Section id="stack" locale={locale} tone="abismo" index={3}>
+      <Stack locale={locale} />
+      <Pane slot="aside" locale={locale} title={d.logs.stack.title} port="pane-stack" log="stack" />
+    </Section>
+    <Section id="homelab" locale={locale} tone="void" index={4}>
+      <Homelab locale={locale} />
+      <Pane slot="aside" locale={locale} title={d.logs.homelab.title} port="pane-homelab" log="homelab" />
+    </Section>
+    <Section id="contact" locale={locale} tone="ultramar" index={5}>
+      <Contact locale={locale} />
+    </Section>
+  </main>
+  <Footer locale={locale} />
+</div>

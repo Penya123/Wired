@@ -1,0 +1,57 @@
+# wired core — Caddy config for the Debian homelab.
+#
+# Install:  sudo cp deploy/Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
+# Deploy:   bun run build && sudo rsync -a --delete dist/ /var/www/wired/
+#
+# Needs ports 80 and 443 forwarded on the router to this machine: Caddy gets
+# and renews the Let's Encrypt certificate on its own (HTTP-01 challenge).
+# When the own domain arrives, add it next to (or instead of) the DuckDNS name,
+# and update `site` in astro.config.mjs so canonical/hreflang URLs match.
+
+{
+	# email you@example.com   # optional: ACME account contact for expiry notices
+}
+
+jorge-wired.duckdns.org {
+	root * /var/www/wired
+	encode zstd gzip
+	file_server
+
+	header {
+		# The site ships only same-origin JS/CSS/fonts, no inline code, no third parties.
+		# connect-src 'self' is for the homelab ping (HEAD request to this page).
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+		# No includeSubDomains/preload: duckdns.org subdomains are not ours to pin.
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), browsing-topics=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		Cross-Origin-Resource-Policy "same-origin"
+		X-Frame-Options "DENY"
+		-Server
+	}
+
+	# Hashed build assets and fonts never change under the same URL.
+	@immutable path /_astro/* /fonts/*
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+	# HTML revalidates so a fresh deploy shows up immediately.
+	@html path / /es/ *.html
+	header @html Cache-Control "no-cache"
+
+	handle_errors {
+		@404 expression {err.status_code} == 404
+		handle @404 {
+			rewrite * /404.html
+			file_server
+		}
+	}
+
+	log {
+		output file /var/log/caddy/wired.log
+		format json
+	}
+}
+
+# Plain HTTP requests are redirected to HTTPS automatically by Caddy.

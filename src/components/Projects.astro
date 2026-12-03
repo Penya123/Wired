@@ -1,0 +1,29 @@
+---
+import { t, type Locale } from '../i18n';
+import { projects } from '../lib/site';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = t(locale);
+const fmt = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'es-MX', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' });
+---
+<p class="sec__intro">{d.projects.intro}</p>
+<p class="ls__total" aria-hidden="true">total {projects.length}</p>
+<ul class="ls">
+  {projects.map((p) => (
+    <li class="ls__row" data-port={`proj-${p.key}`}>
+      <p class="ls__meta" aria-hidden="true">
+        <span class="ls__perms">{p.perms}</span>
+        <span class="ls__owner">jorge</span>
+        <span class="ls__lang">{p.lang}</span>
+        <time class="ls__date" datetime={p.date}>{fmt.format(new Date(p.date))}</time>
+      </p>
+      <h3 class="ls__name">{p.name}{p.repo ? '/' : ''}</h3>
+      <p class="ls__desc">{d.projects.items[p.key]}</p>
+      <p class="ls__links">
+        {p.repo
+          ? <a href={p.repo} rel="noopener" target="_blank">{d.projects.source}<span class="sr-only"> {p.name} {d.a11y.newTab}</span></a>
+          : <a href="#homelab">{d.projects.status}<span class="sr-only"> {p.name}</span></a>}
+      </p>
+    </li>
+  ))}
+</ul>

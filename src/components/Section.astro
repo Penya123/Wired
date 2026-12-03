@@ -1,0 +1,31 @@
+---
+import type { SectionId } from '../lib/site';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  id: SectionId;
+  locale: Locale;
+  tone: 'void' | 'ultramar' | 'abismo';
+  index: number;
+}
+
+const { id, locale, tone, index } = Astro.props;
+const s = t(locale).sections[id];
+---
+<section id={id} class:list={['sec', `sec--${tone}`, `sec--${id}`]} data-section={index} aria-labelledby={`${id}-h`}>
+  <span class="riser-port" data-port={`riser-${id}`} aria-hidden="true"></span>
+  <div class="sec__inner">
+    <header class="sec__head">
+      <h2 id={`${id}-h`} class="sec__title">
+        <span class="sr-only">{s.title}</span>
+        <span class="sec__cmd" aria-hidden="true"><span class="ps1">jorge@homelab:~$</span> {s.cmd}</span>
+      </h2>
+    </header>
+    <div class="sec__body">
+      <slot />
+    </div>
+    <div class="sec__aside">
+      <slot name="aside" />
+    </div>
+  </div>
+</section>

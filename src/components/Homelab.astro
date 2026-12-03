@@ -1,0 +1,28 @@
+---
+import { t, type Locale } from '../i18n';
+import { build } from '../lib/build';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = t(locale).homelab;
+const since = new Date(build.time);
+const sinceText = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'es-MX', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Mazatlan' }).format(since);
+---
+<p class="sec__intro">{d.intro}</p>
+<ol class="route">
+  {d.route.map((n, i) => (
+    <li class="route__node" data-port={`route-${i}`}><span>{n}</span></li>
+  ))}
+</ol>
+<div class="status" data-port="status">
+  <p class="status__line"><span class="status__dot" aria-hidden="true">●</span> homelab.service — wired core</p>
+  <dl class="status__grid">
+    <dt>Active</dt>
+    <dd><span class="status__ok">{d.status.active}</span> {d.status.since} <time datetime={build.time}>{sinceText}</time></dd>
+    <dt>{d.status.uptime}</dt>
+    <dd><span data-uptime={build.time}>—</span></dd>
+    <dt>Ping</dt>
+    <dd><span data-ping data-pinging={d.status.pinging} data-noping={d.status.noPing}>—</span> <span class="status__dim">{d.status.ping}</span></dd>
+    <dt>{d.status.build}</dt>
+    <dd>{build.commit}</dd>
+  </dl>
+</div>
