@@ -17,6 +17,8 @@ interface Conn {
   media?: Media;
   palette?: Palette;
   pulse?: boolean;
+  /** Leave/enter along the ports' sides (cubic), like a cord pushed into a jack. */
+  plug?: boolean;
 }
 
 const C = (a: string, as: Side, b: string, bs: Side, n: number, o: Partial<Conn> = {}): Conn => ({ a, as, b, bs, n, ...o });
@@ -41,7 +43,7 @@ const CONNS: Conn[] = [
   C('pane-stack', 'b', 'pane-homelab', 't', 4, { sag: 0.5, palette: 'trunk', spread: 50, media: 'wide', pulse: true }),
 
   // wide: left line runs through the content, pole to pole
-  C('pane-career', 'l', 'career-4', 't', 3, { sag: 0.7, palette: 'mixed', spread: 6, media: 'wide' }),
+  C('pane-career', 'b', 'career-4', 't', 3, { sag: 0.5, palette: 'mixed', spread: 6, media: 'wide' }),
   C('career-4', 't', 'career-3', 't', 3, { sag: 0.9, palette: 'mixed', spread: 6, media: 'wide' }),
   C('career-3', 't', 'career-2', 't', 3, { sag: 0.9, palette: 'mixed', spread: 6, media: 'wide' }),
   C('career-2', 't', 'career-1', 't', 3, { sag: 0.9, palette: 'mixed', spread: 6, media: 'wide' }),
@@ -50,8 +52,9 @@ const CONNS: Conn[] = [
   C('proj-portscanner', 'l', 'proj-guesstheport', 'l', 2, { sag: 0.25, palette: 'mixed', spread: 8, media: 'wide' }),
   C('proj-guesstheport', 'l', 'proj-sigmabank', 'l', 2, { sag: 0.25, palette: 'mixed', spread: 8, media: 'wide' }),
   C('proj-sigmabank', 'l', 'proj-homelab', 'l', 2, { sag: 0.25, palette: 'mixed', spread: 8, media: 'wide' }),
-  C('proj-homelab', 'l', 'pcb', 'l', 2, { sag: 0.3, palette: 'mixed', spread: 8, media: 'wide', pulse: true }),
-  C('pcb', 'bl', 'route-0', 'l', 3, { sag: 0.3, palette: 'mixed', spread: 10, media: 'wide' }),
+  // the projects line plugs straight into the CPU and leaves again toward the homelab
+  C('proj-homelab', 'bl', 'cpu-in', 'l', 4, { plug: true, palette: 'mixed', spread: 6, media: 'wide', pulse: true }),
+  C('cpu-out', 'l', 'route-0', 't', 4, { plug: true, palette: 'mixed', spread: 6, media: 'wide', pulse: true }),
   C('route-0', 'r', 'route-1', 'l', 2, { sag: 0.8, palette: 'mixed', spread: 4 }),
   C('route-1', 'r', 'route-2', 'l', 2, { sag: 0.8, palette: 'mixed', spread: 4 }),
   C('route-2', 'r', 'route-3', 'l', 2, { sag: 0.8, palette: 'mixed', spread: 4 }),
@@ -84,6 +87,7 @@ const PALETTES: Record<Palette, string[]> = {
 };
 const DARK = new Set(['#000', '#05082a']);
 const NS = 'http://www.w3.org/2000/svg';
+const NORMALS: Record<Side, [number, number]> = { t: [0, -1], b: [0, 1], l: [-1, 0], r: [1, 0], c: [0, 1], bl: [0, 1] };
 
 interface Strand {
   conn: number;
@@ -238,7 +242,16 @@ export function initCables(): void {
       const bow = s.bulge * Math.min(1, len / 300) * st.tension;
       const qx = (g.a.x + g.b.x) / 2 + px * bow;
       const qy = (g.a.y + g.b.y) / 2 + sag * 2 + py * bow;
-      const d = `M${g.a.x.toFixed(1)} ${g.a.y.toFixed(1)}Q${qx.toFixed(1)} ${qy.toFixed(1)} ${g.b.x.toFixed(1)} ${g.b.y.toFixed(1)}`;
+      const f = (n: number) => n.toFixed(1);
+      let d = `M${f(g.a.x)} ${f(g.a.y)}Q${f(qx)} ${f(qy)} ${f(g.b.x)} ${f(g.b.y)}`;
+      if (c.plug) {
+        // Cubic that leaves and enters along each port's side, like a cord seated in a jack.
+        const reach = Math.min(len * 0.45, 420) * (0.6 + 0.4 * st.tension) * drop * (0.9 + s.sagJ * 0.15);
+        const na = NORMALS[c.as], nb = NORMALS[c.bs];
+        const c1x = Math.max(4, g.a.x + na[0] * reach + px * bow), c1y = g.a.y + na[1] * reach + py * bow;
+        const c2x = Math.max(4, g.b.x + nb[0] * reach - px * bow), c2y = g.b.y + nb[1] * reach - py * bow;
+        d = `M${f(g.a.x)} ${f(g.a.y)}C${f(c1x)} ${f(c1y)} ${f(c2x)} ${f(c2y)} ${f(g.b.x)} ${f(g.b.y)}`;
+      }
       s.path.setAttribute('d', d);
       s.rim?.setAttribute('d', d);
       if (k === 0 && st.pulse) st.pulse.setAttribute('d', d);

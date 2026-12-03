@@ -29,6 +29,13 @@ const groups = ['core', 'lang', 'tool', 'next'] as const;
         <rect class="chip chip--cpu" x={b.cpu.x} y={b.cpu.y} width={b.cpu.w} height={b.cpu.h} />
         <rect class="cpu__die" x={b.cpu.x + 14} y={b.cpu.y + 14} width={b.cpu.w - 28} height={b.cpu.h - 28} />
         <text class="chip__label chip__label--cpu" x={b.cpu.x + b.cpu.w / 2} y={b.cpu.y + b.cpu.h / 2}>{b.cpu.label}</text>
+        {b.sockets.map((k) => (
+          <g class="jack">
+            <rect class="jack__body" x={k.x} y={k.y} width={k.w} height={k.h} />
+            <rect class="jack__mouth" x={k.x + 3} y={k.y + 6} width={k.w - 3} height={k.h - 12} data-port={k.id} />
+            <circle class="jack__led" cx={k.x + k.w + 10} cy={k.y + k.h / 2} r="3.5" />
+          </g>
+        ))}
       </g>
     </svg>
   ))}

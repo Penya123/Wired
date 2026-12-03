@@ -22,15 +22,15 @@ export const es: Dict = {
     newTab: '(se abre en otra pestaña)',
   },
   hero: {
-    name: 'jorge sandoval',
-    lede: 'Vivo en una terminal. Esta página se sirve desde un Debian en mi casa, a través de un enredo de cables del que estoy extrañamente orgulloso.',
+    name: 'Jorge Luis',
+    lede: 'Esta página se sirve desde un Debian en mi casa, a través de un enredo de cables del que estoy extrañamente orgulloso.',
     role: 'backend, DevOps/Cloud, sysadmin Linux',
     scroll: 'sigue los cables',
   },
   sections: {
     whoami: { cmd: 'whoami', title: 'whoami' },
     career: { cmd: 'cat carrera.log', title: 'carrera' },
-    projects: { cmd: 'ls -la ~/proyectos', title: 'proyectos' },
+    projects: { cmd: 'ls -l ~/proyectos', title: 'proyectos' },
     stack: { cmd: 'cat /proc/stack', title: 'stack' },
     homelab: { cmd: 'systemctl status homelab', title: 'homelab' },
     contact: { cmd: 'cat ~/.contacto', title: 'contacto' },
@@ -39,7 +39,7 @@ export const es: Dict = {
     paragraphs: [
       'Soy Jorge Sandoval, estudiante de Tecnologías de la Información e Innovación Digital (TIID) en la UPSIN.',
       'Me encanta construir montones de proyectos inútiles y tontos. Quiero ser ingeniero DevOps/Cloud, y en el camino paso casi todo mi tiempo en backend y manteniendo vivas máquinas Linux.',
-      'Vivo en una terminal.',
+      'I live in a terminal.',
     ],
   },
   career: {
@@ -112,7 +112,6 @@ export const es: Dict = {
     about: [
       'Me encanta construir montones de proyectos inútiles y tontos.',
       'Aspirante a ingeniero DevOps/Cloud.',
-      'Vivo en una terminal.',
     ],
     lsJump: 'cd ~/proyectos …',
     cdUsage: 'uso: cd <whoami|career|projects|stack|homelab|contact>',

@@ -21,15 +21,15 @@ export const en = {
     newTab: '(opens in a new tab)',
   },
   hero: {
-    name: 'jorge sandoval',
-    lede: 'I live in a terminal. This page is served from a Debian box in my house, through a mess of cables I am weirdly proud of.',
+    name: 'Jorge Luis',
+    lede: 'This page is served from a Debian box in my house, through a mess of cables I am weirdly proud of.',
     role: 'backend, DevOps/Cloud, Linux sysadmin',
     scroll: 'follow the cables',
   },
   sections: {
     whoami: { cmd: 'whoami', title: 'whoami' },
     career: { cmd: 'cat career.log', title: 'career' },
-    projects: { cmd: 'ls -la ~/projects', title: 'projects' },
+    projects: { cmd: 'ls -l ~/projects', title: 'projects' },
     stack: { cmd: 'cat /proc/stack', title: 'stack' },
     homelab: { cmd: 'systemctl status homelab', title: 'homelab' },
     contact: { cmd: 'cat ~/.contact', title: 'contact' },
@@ -111,7 +111,6 @@ export const en = {
     about: [
       'I love building lots of useless, silly projects.',
       'Aspiring DevOps/Cloud engineer.',
-      'I live in a terminal.',
     ],
     lsJump: 'cd ~/projects …',
     cdUsage: 'usage: cd <whoami|career|projects|stack|homelab|contact>',

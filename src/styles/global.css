@@ -422,12 +422,14 @@ code { font-family: var(--f-mono); }
   margin-left: -1rem;
   border-left: 2px solid transparent;
 }
-.ls__row:hover, .ls__row:focus-within {
+/* :has(:focus-visible), not :focus-within: a link keeps focus after you come back
+   from the repo tab, and the row must not stay lit while you hover another one. */
+.ls__row:hover, .ls__row:has(a:focus-visible) {
   background: var(--fosforo); color: var(--void);
   border-left-color: var(--crt);
 }
-.ls__row:hover .ls__meta, .ls__row:focus-within .ls__meta,
-.ls__row:hover .ls__name, .ls__row:focus-within .ls__name { color: var(--void); }
+.ls__row:hover .ls__meta, .ls__row:has(a:focus-visible) .ls__meta,
+.ls__row:hover .ls__name, .ls__row:has(a:focus-visible) .ls__name { color: var(--void); }
 .ls__meta { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-size: var(--s-1); color: var(--dim); }
 .ls__lang { min-width: 4ch; }
 .ls__name { font: 400 var(--s2) / 1.15 var(--f-display); color: var(--crt); margin: 0.3rem 0 0.4rem; }
@@ -459,6 +461,10 @@ code { font-family: var(--f-mono); }
 .net:hover .chip { fill: var(--cobre); }
 .net:hover .chip__label { fill: #000; }
 @keyframes flow { to { stroke-dashoffset: -24; } }
+.jack__body { fill: #000; stroke: var(--crt); stroke-width: 1.5; }
+.jack__mouth { fill: var(--rim); }
+.jack__led { fill: #6cff9a; animation: blink 1.6s steps(1) infinite; }
+.jack + .jack .jack__led { animation-delay: 0.4s; }
 .pcb__legend { margin-top: 1.5rem; color: var(--dim); font-size: var(--s-1); }
 
 /* homelab */

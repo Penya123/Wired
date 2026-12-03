@@ -4,7 +4,9 @@ import type { Chip } from './site';
 
 export interface PcbChip extends Chip { x: number; y: number; w: number; h: number }
 export interface PcbTrace { id: string; d: string; pads: [number, number][] }
-export interface Pcb { w: number; h: number; cpu: PcbChip; chips: PcbChip[]; traces: PcbTrace[] }
+/** A cable jack on the CPU's edge: the page-wide cables plug in here (data-port = id). */
+export interface PcbSocket { id: string; x: number; y: number; w: number; h: number }
+export interface Pcb { w: number; h: number; cpu: PcbChip; chips: PcbChip[]; traces: PcbTrace[]; sockets: PcbSocket[] }
 
 const C = 10; // chamfer
 
@@ -43,14 +45,15 @@ function ranks(xs: number[], pins: number[]): number[] {
 
 export function wide(stack: Chip[]): Pcb {
   const W = 1000;
-  const cpu: PcbChip = { ...stack.find((c) => c.group === 'core')!, x: 400, y: 220, w: 200, h: 120 };
+  const cpu: PcbChip = { ...stack.find((c) => c.group === 'core')!, x: 400, y: 220, w: 200, h: 180 };
   const top = stack.filter((c) => c.group === 'lang');
   const bottom = stack.filter((c) => c.group === 'tool');
   const side = stack.filter((c) => c.group === 'next');
   const chips: PcbChip[] = [];
   const traces: PcbTrace[] = [];
 
-  const topXs = spread(top.length, 75, W - 75);
+  // Rows start at x≈170: the strip on the left is a free lane for the cables into the CPU jacks.
+  const topXs = spread(top.length, 175, W - 75);
   const topPins = spread(top.length, cpu.x + 30, cpu.x + cpu.w - 30);
   const topRank = ranks(topXs, topPins);
   top.forEach((c, i) => {
@@ -60,29 +63,29 @@ export function wide(stack: Chip[]): Pcb {
     traces.push({ id: c.id, d: busRoute(cx, y + h, x2, cpu.y, yb), pads: [[cx, y + h + 6]] });
   });
 
-  const botXs = spread(bottom.length, 65, W - 65);
+  const botXs = spread(bottom.length, 170, W - 65);
   const botPins = spread(bottom.length, cpu.x + 25, cpu.x + cpu.w - 25);
   const botRank = ranks(botXs, botPins);
   bottom.forEach((c, i) => {
-    const cx = botXs[i]!, w = 104, h = 40, y = 490;
+    const cx = botXs[i]!, w = 104, h = 40, y = 550;
     chips.push({ ...c, x: cx - w / 2, y, w, h });
     const x2 = botPins[i]!, yb = cpu.y + cpu.h + 22 + botRank[i]! * 15;
     traces.push({ id: c.id, d: busRoute(cx, y, x2, cpu.y + cpu.h, yb), pads: [[cx, y - 6]] });
   });
 
+  // Roadmap chips all sit on the right, so the CPU's left edge stays free for the cable jacks.
   side.forEach((c, i) => {
-    const left = i < side.length / 2;
-    const row = left ? i : i - Math.ceil(side.length / 2);
-    const w = 120, h = 40, y = 232 + row * 56;
-    const x = left ? 40 : W - 40 - w;
+    const w = 120, h = 36, y = 228 + i * 44;
+    const x = W - 40 - w;
     chips.push({ ...c, x, y, w, h });
     const yy = y + h / 2;
-    const x1 = left ? x + w : x;
-    const x2 = left ? cpu.x : cpu.x + cpu.w;
-    traces.push({ id: c.id, d: `M${x1} ${yy}H${x2}`, pads: [[x1 + (left ? 6 : -6), yy]] });
+    traces.push({ id: c.id, d: `M${x} ${yy}H${cpu.x + cpu.w}`, pads: [[x - 6, yy]] });
   });
 
-  return { w: W, h: 560, cpu, chips, traces };
+  const jack = (id: string, cy: number): PcbSocket => ({ id, x: cpu.x - 18, y: cy - 13, w: 18, h: 26 });
+  const sockets = [jack('cpu-in', cpu.y + 58), jack('cpu-out', cpu.y + cpu.h - 58)];
+
+  return { w: W, h: 620, cpu, chips, traces, sockets };
 }
 
 export function narrow(stack: Chip[]): Pcb {
@@ -119,5 +122,5 @@ export function narrow(stack: Chip[]): Pcb {
     traces.push({ id: c.id, d: laneRoute(x1, yy, lane, cpu.y + cpu.h), pads: [[x1 + (left ? 6 : -6), yy]] });
   });
 
-  return { w: W, h: botY + botRows * gap, cpu, chips, traces };
+  return { w: W, h: botY + botRows * gap, cpu, chips, traces, sockets: [] };
 }

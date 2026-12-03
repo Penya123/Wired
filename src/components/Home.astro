@@ -20,7 +20,11 @@ const d = t(locale);
   <Hero locale={locale} />
   <main id="content" tabindex="-1">
     <Section id="whoami" locale={locale} tone="void" index={0}>
-      {d.whoami.paragraphs.map((p, i) => <p class:list={['whoami__p', { 'whoami__p--last': i === d.whoami.paragraphs.length - 1 }]}>{p}</p>)}
+      {d.whoami.paragraphs.map((p, i) => {
+        const last = i === d.whoami.paragraphs.length - 1;
+        // The signature line is English in every locale; tell screen readers so.
+        return <p class:list={['whoami__p', { 'whoami__p--last': last }]} lang={last && locale !== 'en' ? 'en' : undefined}>{p}</p>;
+      })}
       <Pane slot="aside" locale={locale} title={d.logs.whoami.title} port="pane-whoami" log="whoami" />
     </Section>
     <Section id="career" locale={locale} tone="ultramar" index={1}>
