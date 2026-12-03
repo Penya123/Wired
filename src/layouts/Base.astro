@@ -1,0 +1,56 @@
+---
+import '../styles/global.css';
+import { t, otherLocale, homePath, type Locale } from '../i18n';
+import TmuxBar from '../components/TmuxBar.astro';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  /** Pages like 404 skip the tmux bar section list. */
+  bare?: boolean;
+}
+
+const { locale, title, bare = false } = Astro.props;
+const d = t(locale);
+const site = Astro.site ?? new URL('http://localhost');
+const canonical = new URL(homePath(locale), site).href;
+const alt = otherLocale(locale);
+const pageTitle = title ?? d.meta.title;
+
+// Strings and settings the client scripts need. Rendered as a JSON data block:
+// it is not executable, so it stays within a strict script-src 'self' CSP.
+const clientData = JSON.stringify({ locale, d, homes: { en: homePath('en'), es: homePath('es') } }).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang={locale} class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={d.meta.description} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#1f2bff" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={new URL(homePath('en'), site).href} />
+    <link rel="alternate" hreflang="es" href={new URL(homePath('es'), site).href} />
+    <link rel="alternate" hreflang="x-default" href={new URL(homePath('en'), site).href} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/departure-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/iosevka-400.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={d.meta.description} />
+    <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'es_MX'} />
+  </head>
+  <body>
+    <a class="skip" href="#content">{d.a11y.skip}</a>
+    <a class="sr-only sr-only--focusable lang-fallback" href={homePath(alt)} hreflang={alt} lang={alt}>{d.a11y.langSwitch}</a>
+    <slot />
+    <TmuxBar locale={locale} bare={bare} />
+    <script is:inline type="application/json" id="wired-data" set:html={clientData} />
+    <canvas class="crt-noise" aria-hidden="true"></canvas>
+    <div class="crt-lines" aria-hidden="true"></div>
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

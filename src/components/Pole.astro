@@ -1,0 +1,63 @@
+---
+// An original utility-pole silhouette. Circles marked data-port are where the
+// page-wide cables (scripts/cables.ts) attach.
+const bolts = Array.from({ length: 14 }, (_, i) => 420 + i * 34);
+---
+<svg class="pole" viewBox="0 0 400 900" preserveAspectRatio="xMidYMin meet" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="lamp-glow">
+      <stop offset="0" stop-color="#eef1ff" stop-opacity=".9" />
+      <stop offset=".25" stop-color="#a9b8ff" stop-opacity=".35" />
+      <stop offset="1" stop-color="#a9b8ff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <g class="pole__lamp">
+    <circle cx="52" cy="226" r="70" fill="url(#lamp-glow)" />
+    <path d="M190 190 C 140 160, 90 170, 62 214" fill="none" stroke="#000" stroke-width="7" />
+    <path d="M40 212 h34 l-6 14 h-22 z" fill="#000" />
+    <rect x="46" y="226" width="12" height="4" fill="#eef1ff" />
+  </g>
+  <polygon points="190,30 210,30 217,900 183,900" fill="#000" />
+  <rect x="186" y="22" width="28" height="12" fill="#000" />
+  <!-- upper crossarm -->
+  <rect x="56" y="104" width="288" height="12" fill="#000" />
+  <path d="M110 116 L194 186 M290 116 L206 186" stroke="#000" stroke-width="6" />
+  <g fill="#000">
+    <rect x="74" y="84" width="10" height="20" /><rect x="71" y="80" width="16" height="5" />
+    <rect x="134" y="84" width="10" height="20" /><rect x="131" y="80" width="16" height="5" />
+    <rect x="256" y="84" width="10" height="20" /><rect x="253" y="80" width="16" height="5" />
+    <rect x="316" y="84" width="10" height="20" /><rect x="313" y="80" width="16" height="5" />
+  </g>
+  <circle data-port="arm-a1" cx="79" cy="80" r="1" fill="#000" />
+  <circle data-port="arm-a2" cx="139" cy="80" r="1" fill="#000" />
+  <circle data-port="arm-a3" cx="261" cy="80" r="1" fill="#000" />
+  <circle data-port="arm-a4" cx="321" cy="80" r="1" fill="#000" />
+  <!-- lower crossarm -->
+  <rect x="96" y="236" width="208" height="10" fill="#000" />
+  <g fill="#000">
+    <rect x="112" y="220" width="8" height="16" /><rect x="160" y="220" width="8" height="16" />
+    <rect x="232" y="220" width="8" height="16" /><rect x="280" y="220" width="8" height="16" />
+  </g>
+  <circle data-port="arm-b1" cx="116" cy="220" r="1" fill="#000" />
+  <circle data-port="arm-b2" cx="164" cy="220" r="1" fill="#000" />
+  <circle data-port="arm-b3" cx="236" cy="220" r="1" fill="#000" />
+  <circle data-port="arm-b4" cx="284" cy="220" r="1" fill="#000" />
+  <!-- transformer -->
+  <rect x="212" y="300" width="14" height="10" fill="#000" />
+  <rect x="226" y="286" width="64" height="104" rx="8" fill="#000" />
+  <rect x="236" y="274" width="8" height="14" fill="#000" /><rect x="268" y="274" width="8" height="14" fill="#000" />
+  <rect x="226" y="320" width="64" height="2" fill="#1f2bff" opacity=".35" />
+  <rect x="226" y="352" width="64" height="2" fill="#1f2bff" opacity=".35" />
+  <circle data-port="xfmr" cx="258" cy="390" r="1" fill="#000" />
+  <!-- junction boxes and a cable coil -->
+  <rect x="150" y="470" width="34" height="56" fill="#000" />
+  <rect x="216" y="540" width="28" height="40" fill="#000" />
+  <circle data-port="jbox" cx="167" cy="526" r="1" fill="#000" />
+  <g fill="none" stroke="#000" stroke-width="5">
+    <ellipse cx="160" cy="640" rx="34" ry="22" />
+    <ellipse cx="164" cy="644" rx="30" ry="20" />
+    <ellipse cx="157" cy="636" rx="36" ry="24" />
+  </g>
+  {bolts.map((y, i) => <rect x={i % 2 ? 216 : 176} y={y} width="8" height="3" fill="#000" />)}
+  <circle data-port="pole-base" cx="200" cy="880" r="1" fill="#000" />
+</svg>

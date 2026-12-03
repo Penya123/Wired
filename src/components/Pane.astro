@@ -1,0 +1,29 @@
+---
+// A small tmux-like window. Decorative logs go in the body; the title bar
+// is the drag handle (pointer or arrow keys) and holds the minimize button.
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  port: string;
+  /** Which live log feeds this pane (see scripts/logs.ts). */
+  log?: string;
+  class?: string;
+}
+
+const { locale, title, port, log, class: cls = '' } = Astro.props;
+const d = t(locale);
+---
+<div class:list={['pane', cls]} data-pane data-port={port}>
+  <div class="pane__bar" data-drag tabindex="0" aria-label={`${title}. ${d.a11y.dragHint}`}>
+    <span class="pane__title" aria-hidden="true">{title}</span>
+    <button class="pane__min" type="button" data-min aria-expanded="true" aria-label={d.a11y.minimize} data-label-min={d.a11y.minimize} data-label-restore={d.a11y.restore}>
+      <span aria-hidden="true">_</span>
+    </button>
+  </div>
+  <div class="pane__body">
+    {log ? <pre class="pane__log" data-log={log} aria-hidden="true"><slot /></pre> : <slot />}
+  </div>
+  <span class="port port--in" aria-hidden="true"></span>
+</div>

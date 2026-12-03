@@ -1,0 +1,29 @@
+---
+import { t, type Locale } from '../i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = t(locale);
+---
+<section class="pane term" data-pane data-port="term" data-term aria-label={d.a11y.terminalLabel}>
+  <div class="pane__bar" data-drag tabindex="0" aria-label={`${d.terminal.title}. ${d.a11y.dragHint}`}>
+    <span class="pane__title" aria-hidden="true">{d.terminal.title}</span>
+    <button class="pane__min" type="button" data-min aria-expanded="true" aria-label={d.a11y.minimize} data-label-min={d.a11y.minimize} data-label-restore={d.a11y.restore}>
+      <span aria-hidden="true">_</span>
+    </button>
+  </div>
+  <div class="pane__body term__screen" data-term-screen>
+    <div class="term__out" data-term-out role="log" aria-live="polite">
+      {d.terminal.welcome.map((l) => <p class="term__ln term__ln--dim">{l}</p>)}
+    </div>
+    <form class="term__line" data-term-form autocomplete="off">
+      <label class="sr-only" for="term-input">{d.a11y.terminalInput}</label>
+      <span class="term__ps1" aria-hidden="true">jorge@homelab:~$</span>
+      <span class="term__field">
+        <input id="term-input" class="term__input" data-term-input type="text" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="send" />
+        <span class="term__cursor" data-term-cursor aria-hidden="true"></span>
+      </span>
+      <button class="term__hint" type="button" data-term-hint tabindex="-1" aria-hidden="true">&gt; {d.terminal.hint}</button>
+    </form>
+  </div>
+</section>
