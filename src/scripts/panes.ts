@@ -74,6 +74,9 @@ export function initPanes(): void {
   });
   // On small screens the decorative windows start collapsed, stacked in the flow.
   if (!wide.matches) document.querySelectorAll<HTMLElement>('[data-pane]:not([data-term])').forEach((p) => setMinimized(p, true));
+  // Title bars are keyboard drag handles only where dragging exists.
+  const handles = () => document.querySelectorAll<HTMLElement>('[data-drag]').forEach((b) => { b.tabIndex = wide.matches ? 0 : -1; });
+  handles();
   // On small screens windows sit in the flow; forget any dragged positions.
-  wide.addEventListener('change', () => document.querySelectorAll<HTMLElement>('[data-pane]').forEach(resetPane));
+  wide.addEventListener('change', () => { handles(); document.querySelectorAll<HTMLElement>('[data-pane]').forEach(resetPane); });
 }

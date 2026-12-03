@@ -29,6 +29,7 @@ export function initMotionToggle(): void {
     if (!btn) return;
     const on = motionAllowed();
     btn.setAttribute('aria-pressed', String(on));
+    btn.disabled = reduced.matches; // the OS setting wins; nothing to toggle
     btn.textContent = (on ? btn.dataset['on'] : btn.dataset['off']) ?? '';
   };
   btn?.addEventListener('click', () => {

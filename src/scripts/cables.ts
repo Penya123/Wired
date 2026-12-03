@@ -29,7 +29,7 @@ const CONNS: Conn[] = [
   C('edge-2', 'c', 'arm-a3', 'c', 2, { sag: 0.9, palette: 'pole', spread: 0, media: 'wide' }),
   C('arm-a4', 'c', 'edge-4', 'c', 3, { sag: 0.8, palette: 'pole', spread: 0 }),
   C('arm-b2', 'c', 'term', 't', 3, { sag: 0.5, palette: 'pole', spread: 120, pulse: true, media: 'wide' }),
-  C('arm-b4', 'c', 'term', 't', 2, { sag: 0.45, palette: 'pole', spread: 60, media: 'wide' }),
+  C('arm-b4', 'c', 'term', 'r', 2, { sag: 0.45, palette: 'pole', spread: 30, media: 'wide' }),
   C('xfmr', 'c', 'term', 'r', 2, { sag: 0.6, palette: 'pole', spread: 30, media: 'wide' }),
 
   // wide: right trunk joins every tmux pane

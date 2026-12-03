@@ -16,7 +16,7 @@ const { locale, title, port, log, class: cls = '' } = Astro.props;
 const d = t(locale);
 ---
 <div class:list={['pane', cls]} data-pane data-port={port}>
-  <div class="pane__bar" data-drag tabindex="0" aria-label={`${title}. ${d.a11y.dragHint}`}>
+  <div class="pane__bar" data-drag role="group" tabindex="0" aria-label={`${title}. ${d.a11y.dragHint}`}>
     <span class="pane__title" aria-hidden="true">{title}</span>
     <button class="pane__min" type="button" data-min aria-expanded="true" aria-label={d.a11y.minimize} data-label-min={d.a11y.minimize} data-label-restore={d.a11y.restore}>
       <span aria-hidden="true">_</span>

@@ -176,8 +176,8 @@ code { font-family: var(--f-mono); }
 
 .hero__term {
   position: absolute; z-index: 4;
-  top: 15%;
-  right: calc(4vw + clamp(180px, 24vw, 380px) * 0.34);
+  top: 13%;
+  right: calc(4vw + clamp(180px, 24vw, 380px) * 0.8);
   width: min(34rem, 40vw);
 }
 .hero__follow {
@@ -262,6 +262,7 @@ code { font-family: var(--f-mono); }
   caret-color: transparent;
   outline: none;
 }
+.term__input:focus-visible { outline: none; box-shadow: none; }
 .term__cursor {
   position: absolute; left: 0; top: 0.15em;
   width: 0.5em; height: 1.2em;
@@ -315,6 +316,7 @@ code { font-family: var(--f-mono); }
 }
 .tmux__btn:hover { background: var(--ultramar); }
 .tmux__btn[aria-pressed='false'] { color: var(--tinta); }
+.tmux__btn:disabled { cursor: default; background: none; }
 .tmux__lang span { color: var(--tinta); margin: 0 0.3ch; }
 .tmux__clock { padding-left: 0.8ch; color: var(--tinta); }
 .tmux-prefix .tmux__session { background: var(--crt); color: var(--ultramar); }
@@ -507,6 +509,9 @@ code { font-family: var(--f-mono); }
   background: var(--void);
 }
 .foot code { color: var(--fosforo); }
+
+/* without JavaScript: hide controls that would do nothing */
+.no-js .term__line, .no-js .pane__min, .no-js [data-summon], .no-js [data-motion], .no-js .sec__aside, .no-js .crt-noise { display: none; }
 
 /* ───────────── CRT overlays ───────────── */
 .crt-noise {

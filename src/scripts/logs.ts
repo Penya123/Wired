@@ -4,7 +4,14 @@ import { data } from './data';
 import { motionAllowed, onMotionChange } from './motion';
 
 type Gen = () => string;
-const pick = <T,>(a: readonly T[]): T => a[Math.floor(Math.random() * a.length)]!;
+const last = new WeakMap<readonly unknown[], unknown>();
+/** Random item, never the same one twice in a row. */
+const pick = <T,>(a: readonly T[]): T => {
+  let v: T;
+  do v = a[Math.floor(Math.random() * a.length)]!; while (a.length > 1 && v === last.get(a));
+  last.set(a, v);
+  return v;
+};
 const pad = (n: number) => String(n).padStart(2, '0');
 const clock = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
 
