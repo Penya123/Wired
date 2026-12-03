@@ -28,8 +28,8 @@ const CONNS: Conn[] = [
   C('edge-3', 'c', 'arm-b1', 'c', 3, { sag: 0.7, palette: 'pole', spread: 0 }),
   C('edge-2', 'c', 'arm-a3', 'c', 2, { sag: 0.9, palette: 'pole', spread: 0, media: 'wide' }),
   C('arm-a4', 'c', 'edge-4', 'c', 3, { sag: 0.8, palette: 'pole', spread: 0 }),
-  C('arm-b2', 'c', 'term', 't', 3, { sag: 0.5, palette: 'pole', spread: 120, pulse: true }),
-  C('arm-b4', 'c', 'term', 't', 2, { sag: 0.45, palette: 'pole', spread: 60 }),
+  C('arm-b2', 'c', 'term', 't', 3, { sag: 0.5, palette: 'pole', spread: 120, pulse: true, media: 'wide' }),
+  C('arm-b4', 'c', 'term', 't', 2, { sag: 0.45, palette: 'pole', spread: 60, media: 'wide' }),
   C('xfmr', 'c', 'term', 'r', 2, { sag: 0.6, palette: 'pole', spread: 30, media: 'wide' }),
 
   // wide: right trunk joins every tmux pane
@@ -63,7 +63,7 @@ const CONNS: Conn[] = [
   C('contact-linkedin', 'l', 'contact-email', 'l', 2, { sag: 0.3, palette: 'mixed', spread: 6 }),
 
   // narrow: one riser down the left margin, branching into each section
-  C('pole-base', 'c', 'riser-whoami', 'c', 3, { sag: 0.3, palette: 'pole', spread: 0, media: 'narrow' }),
+  C('follow', 'bl', 'riser-whoami', 'c', 3, { sag: 0.3, palette: 'mixed', spread: 0, media: 'narrow', pulse: true }),
   C('riser-whoami', 'c', 'riser-career', 'c', 4, { sag: 0.15, palette: 'trunk', spread: 0, media: 'narrow', pulse: true }),
   C('riser-career', 'c', 'riser-projects', 'c', 4, { sag: 0.15, palette: 'trunk', spread: 0, media: 'narrow', pulse: true }),
   C('riser-projects', 'c', 'riser-stack', 'c', 4, { sag: 0.15, palette: 'trunk', spread: 0, media: 'narrow', pulse: true }),
