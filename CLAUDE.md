@@ -15,8 +15,19 @@ All scripts run through Bun (`bunx --bun astro …`).
 | `bun run preview` | serve `dist/` locally |
 
 - `astro check` does not support TypeScript 7 yet: `typescript` is pinned to `^6` on purpose.
-- Deploy: `bun run build && rsync -a --delete dist/ debian:/var/www/wired/`, Caddy config in `deploy/Caddyfile` (validate on the server with `caddy validate --config deploy/Caddyfile --adapter caddyfile`).
+- Deploy: `./deploy.sh` (see **Despliegue** below).
 - When the own domain replaces DuckDNS, change it in **both** `astro.config.mjs` (`site`) and `deploy/Caddyfile`.
+
+## Despliegue
+
+- **Dónde:** Debian del homelab, Caddy sirve `/var/www/wired` en https://jorgesando.duckdns.org. **Solo IPv6**: DuckDNS lleva un registro AAAA y ningún A (al actualizar DuckDNS sin `ipv6=` pone la IPv4 del que llama; usar `clear=true` y luego solo `ipv6=`). Los puertos 80/443 deben estar abiertos por IPv6 en el firewall del router y del host; Caddy obtiene y renueva el certificado solo.
+- **Nunca se compila en el servidor.** La CPU del Debian no tiene AVX y el compilador nativo de Astro muere con `SIGILL`. Se compila en la máquina local y solo se copia `dist/`. No instales Bun/Node ni dependencias allí.
+- **`deploy.sh`** (raíz, se corre en local): variables `DEPLOY_USER`/`DEPLOY_HOST`/`DEPLOY_PORT`/`REMOTE_DIR` al inicio (jorge @ `debian` vía Tailscale, puerto SSH 1215), luego `bun install --frozen-lockfile`, `bunx --bun astro build` y `rsync -az --delete -e "ssh -p 1215" dist/ jorge@debian:/var/www/wired/`. No corre `astro check`: corre `bun run check` antes si cambiaste código o traducciones.
+- `--frozen-lockfile` exige que `bun.lock` esté versionado y al día: tras cambiar dependencias, `bun install` y commitea el lock.
+- `jorge` necesita escritura en `/var/www/wired` (p. ej. `sudo chown -R jorge: /var/www/wired`); Caddy solo necesita lectura.
+- **Caddy:** `deploy/Caddyfile` → `/etc/caddy/Caddyfile`, `sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile`, `sudo systemctl reload caddy`. Compresión zstd/gzip, caché `immutable` para `/_astro/*` y `/fonts/*`, `no-cache` para HTML, y la 404 de Astro (`src/pages/404.astro` → `404.html`) servida con estado 404 vía `handle_errors`.
+- **Cabeceras:** CSP estricta (todo `'self'`, `default-src 'none'`, `form-action 'none'`, `frame-ancestors 'none'`), HSTS sin `includeSubDomains`/`preload` (los subdominios de duckdns.org no son nuestros), `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP/CORP, `X-Frame-Options`. Funciona porque: el JS es un único módulo same-origin, el CSS una hoja externa, las fuentes autoalojadas, el ping es un HEAD same-origin, `#wired-data` es JSON no ejecutable, el `<form>` de la terminal se cancela en JS y el cambio de idioma es una navegación same-origin. Si añades algo externo (analytics, fuentes de CDN, iframes) o inline, hay que tocar la CSP.
+- **Dominio:** `site` en `astro.config.mjs` es obligatorio (`Base.astro` falla el build sin él, para no emitir URLs a localhost). Si cambia el dominio, cámbialo en `astro.config.mjs` **y** en `deploy/Caddyfile`.
 
 ## Layout
 
