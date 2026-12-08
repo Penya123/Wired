@@ -15,8 +15,23 @@ All scripts run through Bun (`bunx --bun astro …`).
 | `bun run preview` | serve `dist/` locally |
 
 - `astro check` does not support TypeScript 7 yet: `typescript` is pinned to `^6` on purpose.
-- Deploy: `bun run build && rsync -a --delete dist/ debian:/var/www/wired/`, Caddy config in `deploy/Caddyfile` (validate on the server with `caddy validate --config deploy/Caddyfile --adapter caddyfile`).
-- When the own domain replaces DuckDNS, change it in **both** `astro.config.mjs` (`site`) and `deploy/Caddyfile`.
+- Deploy: `./deploy.sh` (see **Despliegue** below).
+- When the own domain replaces DuckDNS, change it in `astro.config.mjs` (`site`), `deploy/Caddyfile` and `SITE_URL` in `deploy.sh`.
+
+## Despliegue
+
+En producción desde 2026-12-07: https://jorgesando.duckdns.org, servida por Caddy desde `/var/www/wired` en el Debian del homelab.
+
+- **Nunca se compila en el servidor.** La CPU del Debian no tiene AVX y el compilador nativo de Astro muere con `SIGILL`. Se compila en la máquina local y solo se copia `dist/`. No instales Bun/Node ni dependencias allí.
+- **Solo IPv6.** DuckDNS lleva un AAAA y ningún A (si se actualiza DuckDNS sin `ipv6=` pone la IPv4 del que llama: usar `clear=true` y luego solo `ipv6=`). Los puertos 80/443 están abiertos por IPv6 en el router y el host. Los clientes solo-IPv4 (p. ej. datos móviles del operador) no llegan; para eso haría falta un túnel (Cloudflare Tunnel) o un proxy IPv4.
+- **`deploy.sh`** (raíz, en local; está en `.gitignore`). Variables al inicio: `DEPLOY_USER=jorge`, `DEPLOY_HOST=100.81.202.36` (IP de Tailscale del Debian), `DEPLOY_PORT=1215`, `REMOTE_DIR`, `SITE_URL`. Pasos: comprueba herramientas y avisa si hay cambios sin commitear (el footer muestra el commit) → `bun install --frozen-lockfile` → `astro check` → `astro build` → comprueba que `/var/www/wired` existe y es escribible → `rsync -az --delete --delete-delay --delay-updates --chmod=D755,F644` (el cambio de archivos es casi atómico y Caddy siempre puede leer) → prueba de humo: HTTPS 200, cabecera CSP presente, el commit desplegado aparece en la página y una ruta inexistente da 404.
+  - `--caddy`: sube `deploy/Caddyfile`, lo valida con `caddy validate` **antes** de instalarlo en `/etc/caddy/Caddyfile` y recarga Caddy (pide la contraseña de sudo en el servidor).
+  - `--dry-run`: compila y muestra qué cambiaría rsync, sin tocar nada. `--no-check`: se salta `astro check`.
+  - Usa una sola conexión SSH (ControlMaster) para toda la ejecución: la contraseña se pide una vez.
+- `--frozen-lockfile` exige que `bun.lock` esté versionado y al día: tras cambiar dependencias, `bun install` y commitea el lock.
+- **Caddy:** `bind` a la IPv6 pública (la del AAAA), no a todas las interfaces, porque `tailscaled` ocupa el 443 en las IPs de Tailscale (`tailscale serve`); sin el `bind` falla con `listen tcp :443: bind: address already in use`. **Si el ISP cambia el prefijo IPv6**, actualiza el `bind` del Caddyfile y el AAAA de DuckDNS, y despliega con `--caddy`. Usa `systemctl restart caddy` (no `reload`) si una recarga se quedó colgada. Compresión zstd/gzip, caché `immutable` para `/_astro/*` y `/fonts/*`, `no-cache` para HTML, y la 404 de Astro (`src/pages/404.astro` → `404.html`) servida con estado 404 vía `handle_errors`.
+- **Cabeceras:** CSP estricta (todo `'self'`, `default-src 'none'`, `form-action 'none'`, `frame-ancestors 'none'`), HSTS sin `includeSubDomains`/`preload` (los subdominios de duckdns.org no son nuestros), `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP/CORP, `X-Frame-Options`. Funciona porque: el JS es un único módulo same-origin, el CSS una hoja externa, las fuentes autoalojadas, el ping es un HEAD same-origin, `#wired-data` es JSON no ejecutable, el `<form>` de la terminal se cancela en JS y el cambio de idioma es una navegación same-origin. Si añades algo externo (analytics, fuentes de CDN, iframes) o inline, hay que tocar la CSP.
+- **Dominio:** `site` en `astro.config.mjs` es obligatorio (`Base.astro` falla el build sin él, para no emitir URLs a localhost). Si cambia el dominio, cámbialo en `astro.config.mjs`, `deploy/Caddyfile` **y** `SITE_URL` en `deploy.sh`.
 
 ## Layout
 

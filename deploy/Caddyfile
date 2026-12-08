@@ -1,10 +1,15 @@
 # wired core — Caddy config for the Debian homelab.
 #
-# Install:  sudo cp deploy/Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
-# Deploy:   bun run build && sudo rsync -a --delete dist/ /var/www/wired/
+# Install:  sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
+#           sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+#           sudo systemctl reload caddy
+# Deploy:   ./deploy.sh on the dev machine (never build on the server, see CLAUDE.md).
 #
-# Needs ports 80 and 443 forwarded on the router to this machine: Caddy gets
-# and renews the Let's Encrypt certificate on its own (HTTP-01 challenge).
+# IPv6 only: DuckDNS must carry an AAAA record for this host and no A record
+# (a stale A record can make Let's Encrypt validate against the wrong address).
+# Ports 80 and 443 must be allowed inbound over IPv6 on the router firewall and
+# on the host (no NAT/port forwarding with IPv6, just a firewall pinhole).
+# Caddy gets and renews the certificate on its own (HTTP-01 / TLS-ALPN-01).
 # When the own domain arrives, add it next to (or instead of) the DuckDNS name,
 # and update `site` in astro.config.mjs so canonical/hreflang URLs match.
 
@@ -12,14 +17,23 @@
 	# email you@example.com   # optional: ACME account contact for expiry notices
 }
 
-jorge-wired.duckdns.org {
+jorgesando.duckdns.org {
+	# Listen only on the public IPv6 (the one in DuckDNS's AAAA record): tailscaled
+	# holds :443 on the tailnet IPs for `tailscale serve`, so a wildcard bind fails
+	# with "address already in use". If the ISP changes the IPv6 prefix, update this
+	# AND the DuckDNS record, or Caddy will not start.
+	bind 2806:2f0:2100:f939:9c9d:ed63:b4f4:103c
 	root * /var/www/wired
 	encode zstd gzip
 	file_server
 
 	header {
-		# The site ships only same-origin JS/CSS/fonts, no inline code, no third parties.
-		# connect-src 'self' is for the homelab ping (HEAD request to this page).
+		# Everything the site loads is same-origin: one module script, one stylesheet,
+		# self-hosted fonts, an SVG favicon. No inline JS/CSS, no style= attributes
+		# (the #wired-data block is type="application/json", which CSP does not execute).
+		# connect-src 'self': the homelab ping (HEAD to the current page).
+		# form-action 'none': the terminal <form> is handled in JS (preventDefault).
+		# The language switch is a same-origin navigation; CSP does not restrict it.
 		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
 		# No includeSubDomains/preload: duckdns.org subdomains are not ours to pin.
 		Strict-Transport-Security "max-age=31536000"
@@ -40,6 +54,7 @@ jorge-wired.duckdns.org {
 	@html path / /es/ *.html
 	header @html Cache-Control "no-cache"
 
+	# Astro's src/pages/404.astro builds to /404.html; serve it with a real 404 status.
 	handle_errors {
 		@404 expression {err.status_code} == 404
 		handle @404 {

@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   // Replace with the real domain once it moves off DuckDNS.
-  site: 'https://jorge-wired.duckdns.org',
+  site: 'https://jorgesando.duckdns.org',
   output: 'static',
   trailingSlash: 'ignore',
   i18n: {
