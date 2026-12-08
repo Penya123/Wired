@@ -18,6 +18,11 @@
 }
 
 jorgesando.duckdns.org {
+	# Listen only on the public IPv6 (the one in DuckDNS's AAAA record): tailscaled
+	# holds :443 on the tailnet IPs for `tailscale serve`, so a wildcard bind fails
+	# with "address already in use". If the ISP changes the IPv6 prefix, update this
+	# AND the DuckDNS record, or Caddy will not start.
+	bind 2806:2f0:2100:f939:9c9d:ed63:b4f4:103c
 	root * /var/www/wired
 	encode zstd gzip
 	file_server
